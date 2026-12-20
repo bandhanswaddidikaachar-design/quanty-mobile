@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#7B61FF</color>
+    <color name="colorPrimaryDark">#070812</color>
+    <color name="colorAccent">#22D3EE</color>
+    <color name="quanty_ink">#070812</color>
+    <color name="quanty_violet">#7B61FF</color>
+    <color name="quanty_cyan">#22D3EE</color>
+    <color name="quanty_ember">#FF7A59</color>
+    <color name="quanty_text">#F5F6FF</color>
+    <color name="ic_launcher_background">#070812</color>
+</resources>

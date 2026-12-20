@@ -1,0 +1,28 @@
+{
+  "name": "quanty-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Quanty mobile app - Capacitor shell for quanty.quantrinity.in with the QuantyControl phone-control bridge",
+  "license": "MIT",
+  "scripts": {
+    "cap:sync": "cap sync android",
+    "cap:copy": "cap copy android",
+    "cap:open": "cap open android",
+    "android:add": "cap add android",
+    "typecheck": "tsc --noEmit",
+    "verify": "node scripts/verify-scaffold.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

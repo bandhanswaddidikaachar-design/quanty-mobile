@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070812" />
+  <meta name="color-scheme" content="dark" />
+  <title>Quanty</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --ink: #070812;
+      --ink-2: #0c0e20;
+      --violet: #7b61ff;
+      --cyan: #22d3ee;
+      --ember: #ff7a59;
+      --text: #f5f6ff;
+      --muted: #9aa0c3;
+      --line: rgba(123, 97, 255, 0.24);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(120% 80% at 85% 10%, rgba(34, 211, 238, 0.14), transparent 55%),
+        radial-gradient(110% 70% at 12% 92%, rgba(255, 122, 89, 0.16), transparent 60%),
+        linear-gradient(160deg, #13162e 0%, #0c0e20 55%, #070812 100%);
+      color: var(--text);
+      font-family: "Mona Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+    main {
+      width: min(360px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+    .mark {
+      width: 104px;
+      height: 104px;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(7, 8, 18, 0.7), 0 0 0 1px rgba(155, 140, 255, 0.25);
+      animation: float 5s ease-in-out infinite;
+    }
+    .mark img { width: 100%; height: 100%; display: block; }
+    h1 {
+      margin: 0;
+      font-family: "Oswald", "Mona Sans", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 34px;
+      letter-spacing: 0.04em;
+    }
+    h1 span { color: var(--ember); }
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 30ch;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(12, 14, 32, 0.72);
+      font-size: 12px;
+      color: #c9cce6;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    .badge {
+      display: none;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #9b8cff;
+    }
+    .badge.on { display: block; }
+    .actions { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    button {
+      min-height: 46px;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(155, 140, 255, 0.34);
+      background: linear-gradient(135deg, rgba(123, 97, 255, 0.24), rgba(34, 211, 238, 0.12));
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 16px;
+      display: none;
+    }
+    button.on { display: block; }
+    footer {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #6b6f96;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mark, .dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark"><img src="./icon.svg" alt="Quanty" width="104" height="104" /></div>
+    <h1>Quanty<span>.</span></h1>
+    <p>Your personal AI agent across the Quantrinity ecosystem.</p>
+    <div class="status" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="status-text">Opening quanty.quantrinity.in…</span>
+    </div>
+    <span id="native-badge" class="badge">Native shell · QuantyControl</span>
+    <div class="actions">
+      <button id="open-a11y" type="button">Enable Phone Control (Accessibility)</button>
+    </div>
+    <footer>Quantrinity · in.quantrinity.quanty</footer>
+  </main>
+  <script>
+    (function () {
+      var cap = window.Capacitor;
+      var native = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+      var badge = document.getElementById('native-badge');
+      var status = document.getElementById('status-text');
+      var btn = document.getElementById('open-a11y');
+      if (!native) {
+        status.textContent = 'Open in the Quanty app for phone control';
+        return;
+      }
+      badge.classList.add('on');
+      btn.classList.add('on');
+      status.textContent = 'Connected to Quanty native shell';
+      btn.addEventListener('click', function () {
+        var plugin = cap.Plugins && cap.Plugins.QuantyControl;
+        if (plugin && typeof plugin.openAccessibilitySettings === 'function') {
+          plugin.openAccessibilitySettings();
+        }
+      });
+      if (cap.Plugins && cap.Plugins.QuantyControl) {
+        cap.Plugins.QuantyControl.getAccessibilityStatus().then(function (s) {
+          status.textContent = s && s.enabled
+            ? 'Phone Control is enabled'
+            : 'Phone Control needs Accessibility permission';
+        }).catch(function () {});
+      }
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          if (window.location.protocol === 'https:') return;
+          // On a native build the Capacitor server URL takes over; this page is the
+          // offline/fallback splash only.
+        }, 1500);
+      });
+    })();
+  </script>
+</body>
+</html>

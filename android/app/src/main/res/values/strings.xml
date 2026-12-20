@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Quanty</string>
+    <string name="title_activity_main">Quanty</string>
+    <string name="package_name">in.quantrinity.quanty</string>
+    <string name="custom_url_scheme">in.quantrinity.quanty</string>
+
+    <string name="accessibility_service_label">Quanty Phone Control</string>
+    <string name="notification_listener_label">Quanty Notifications (opt-in)</string>
+    <string name="accessibility_service_summary">Lets Quanty read the screen and perform taps, swipes, typing and navigation on your behalf.</string>
+    <string name="accessibility_service_description">Quanty Phone Control reads on-screen elements (text, buttons, fields) and performs taps, swipes, typing and back/home/recents when you ask Quanty to operate your phone. It only runs after you turn it on here, only while this app is paired with your Quanty account, requires approval for typing, opening links and sharing, and keeps a local audit log. You can turn it off at any time.</string>
+</resources>

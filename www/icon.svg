@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Quanty concept A — Quantum orbit Q with free-fall slash">
+  <defs>
+
+    <linearGradient id="bg" x1="56" y1="24" x2="460" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#13162E"/>
+      <stop offset=".55" stop-color="#0C0E20"/>
+      <stop offset="1" stop-color="#070812"/>
+    </linearGradient>
+    <radialGradient id="glow-ember" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(112 436) rotate(-28) scale(320 250)">
+      <stop offset="0" stop-color="#FF7A59" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#FF7A59" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-cyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(424 84) scale(230)">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="136" y1="128" x2="364" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset=".48" stop-color="#7B61FF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="slash" x1="300" y1="300" x2="384" y2="384" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC29A"/>
+      <stop offset=".45" stop-color="#FF7A59"/>
+      <stop offset="1" stop-color="#FF5C7A"/>
+    </linearGradient>
+    <linearGradient id="star" x1="384" y1="86" x2="436" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#67E8F9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow-ember)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow-cyan)"/>  <rect x="1" y="1" width="510" height="510" rx="115" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="2"/>
+
+  <path d="M 260.4 338.4 A 106 106 0 1 1 343.9 263.2" fill="none" stroke="url(#ring)" stroke-width="46" stroke-linecap="round"/>
+  <path d="M 300 300 L 384 384" fill="none" stroke="url(#slash)" stroke-width="46" stroke-linecap="round"/>
+  <circle cx="408" cy="408" r="15" fill="#FFD8BF"/>
+  <path d="M 410 86 Q 415.2 106.8 436 112 Q 415.2 117.2 410 138 Q 404.8 117.2 384 112 Q 404.8 106.8 410 86 Z" fill="url(#star)"/>
+</svg>
