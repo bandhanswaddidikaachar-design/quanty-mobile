@@ -14,7 +14,10 @@ const config: CapacitorConfig = {
     allowNavigation: [
       'quanty.quantrinity.in',
       '*.quantrinity.in',
+      'id.quantmail.in',
+      '*.quantmail.in',
     ],
+    errorPath: 'error.html',
   },
   android: {
     backgroundColor: '#070812',

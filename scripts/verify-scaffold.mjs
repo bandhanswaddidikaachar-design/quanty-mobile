@@ -32,11 +32,34 @@ check('capacitor appId', cfg.includes("appId: 'in.quantrinity.quanty'"));
 check('capacitor appName', cfg.includes("appName: 'Quanty'"));
 check('capacitor remote url', cfg.includes("url: 'https://quanty.quantrinity.in'"));
 check('capacitor allowNavigation', cfg.includes('allowNavigation'));
+check('capacitor hostname', cfg.includes("hostname: 'quanty.quantrinity.in'"));
+check(
+  'capacitor allowNavigation covers Quanty + QuantID OIDC hosts',
+  ["'quanty.quantrinity.in'", "'*.quantrinity.in'", "'id.quantmail.in'", "'*.quantmail.in'"].every((host) =>
+    cfg.includes(host),
+  ),
+);
+check('capacitor errorPath points to local error page', cfg.includes("errorPath: 'error.html'"));
+check('capacitor cleartext disabled', cfg.includes('cleartext: false') && cfg.includes("backgroundColor: '#070812'"));
 
 // Fallback web shell
 const indexHtml = read('www/index.html');
 check('www fallback splash', indexHtml.includes('#070812') && indexHtml.includes('icon.svg'));
 check('www native bridge hint', indexHtml.includes('QuantyControl'));
+const errorHtml = read('www/error.html');
+check('www error page exists', existsSync(join(root, 'www/error.html')));
+check(
+  'www error page dark brand + retry + QuantID sign-in',
+  errorHtml.includes('#070812') &&
+    errorHtml.includes("Can't reach Quanty") &&
+    errorHtml.includes('<svg') &&
+    errorHtml.includes('id="retry-btn"') &&
+    errorHtml.includes('id="quantid-signin-btn"') &&
+    errorHtml.includes('>Retry<') &&
+    errorHtml.includes('Sign in with QuantID') &&
+    errorHtml.includes("location.href='https://quanty.quantrinity.in/'") &&
+    !/(?:src|href)\s*=\s*["']https?:\/\/(?!quanty\.quantrinity\.in)/i.test(errorHtml),
+);
 check('brand icon 192', pngSize('resources/icon-192.png')?.width === 192);
 check('brand icon 512', pngSize('resources/icon-512.png')?.width === 512);
 check('svg icon non-empty', statSync(join(root, 'resources/icon.svg')).size > 1000);
@@ -47,6 +70,13 @@ check('manifest INTERNET', manifest.includes('android.permission.INTERNET'));
 check('manifest accessibility service', manifest.includes('.QuantyAccessibilityService') && manifest.includes('BIND_ACCESSIBILITY_SERVICE'));
 check('manifest accessibility config', manifest.includes('@xml/accessibility_service_config'));
 check('manifest deep link', manifest.includes('android:scheme="quanty"') && manifest.includes('android:host="auth"'));
+check(
+  'manifest deep links singleTask + hosts/paths',
+  manifest.includes('android:launchMode="singleTask"') &&
+    manifest.includes('android:host="pair"') &&
+    manifest.includes('android:host="auth"') &&
+    manifest.includes('android:pathPrefix="/callback"'),
+);
 check('manifest launcher queries', manifest.includes('android.intent.category.LAUNCHER'));
 check('manifest no cleartext', manifest.includes('android:usesCleartextTraffic="false"'));
 check('manifest backup disabled', manifest.includes('android:allowBackup="false"'));
@@ -61,6 +91,25 @@ check('a11y view ids', a11y.includes('flagReportViewIds'));
 const mainKt = read('android/app/src/main/java/in/quantrinity/quanty/MainActivity.kt');
 check('MainActivity registers plugin', mainKt.includes('registerPlugin(QuantyControlPlugin::class.java)'));
 check('MainActivity is Kotlin', !existsSync(join(root, 'android/app/src/main/java/in/quantrinity/quanty/MainActivity.java')));
+check(
+  'MainActivity relays quanty:// deep links into WebView',
+  mainKt.includes('override fun onNewIntent(intent: Intent)') &&
+    mainKt.includes('super.onNewIntent(intent)') &&
+    mainKt.includes('setIntent(intent)') &&
+    mainKt.includes('processDeepLink') &&
+    mainKt.includes('getBridge()') &&
+    mainKt.includes('evaluateJavascript') &&
+    mainKt.includes("CustomEvent('quanty:deep-link'") &&
+    mainKt.includes('window.__quantyDeepLink') &&
+    mainKt.includes('quanty://auth/callback') &&
+    mainKt.includes('webView.loadUrl(APP_URL)'),
+);
+check(
+  'MainActivity handles launch intent deep link',
+  mainKt.includes('intent?.data') &&
+    mainKt.includes('QUANTY_SCHEME') &&
+    mainKt.includes('processDeepLink(url, coldStart = true)'),
+);
 
 const plugin = read('android/app/src/main/java/in/quantrinity/quanty/QuantyControlPlugin.kt');
 const pluginMethods = [
@@ -74,6 +123,10 @@ for (const method of pluginMethods) {
 }
 check('plugin token gate', plugin.includes('NOT_PAIRED') && plugin.includes('PACKAGE_NOT_ALLOWED') && plugin.includes('APPROVAL_REQUIRED'));
 check('plugin audit ring', plugin.includes('auditLog') && plugin.includes('AUDIT_MAX = 200'));
+check(
+  'plugin getDeviceInfo @PluginMethod bridge contract',
+  /@PluginMethod\s+fun getDeviceInfo\(call: PluginCall\)/.test(plugin),
+);
 
 const service = read('android/app/src/main/java/in/quantrinity/quanty/QuantyAccessibilityService.kt');
 check('service readScreen', service.includes('fun readScreen'));
@@ -223,6 +276,20 @@ check(
     deep.includes('Browser.open') &&
     deep.includes('parsePairingLink') &&
     deep.includes('completePairingFromLink'),
+);
+check(
+  'deep-link Capacitor App appUrlOpen listeners',
+  (deep.match(/App\.addListener\('appUrlOpen'/g) || []).length >= 2 &&
+    deep.includes('onQuantIdCallback') &&
+    deep.includes('onPairingLink') &&
+    deep.includes('parseQuantIdCallbackResult'),
+);
+check(
+  'deep-link native WebView relay helpers',
+  deep.includes('QUANTY_DEEP_LINK_EVENT') &&
+    deep.includes("'quanty:deep-link'") &&
+    deep.includes('parseNativeDeepLink') &&
+    deep.includes('onNativeDeepLink'),
 );
 
 // Branded assets

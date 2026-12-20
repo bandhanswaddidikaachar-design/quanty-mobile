@@ -437,6 +437,48 @@ export async function onPairingLink(
   };
 }
 
+/** Event dispatched by MainActivity.kt when a quanty:// deep link arrives in the app shell. */
+export const QUANTY_DEEP_LINK_EVENT = 'quanty:deep-link';
+
+export interface NativeDeepLinkPayload {
+  url: string;
+  callback: QuantIdCallbackResult | null;
+  pairing: PairingLink | null;
+}
+
+/** Parse a quanty:// deep link relayed by the native MainActivity into the WebView. */
+export function parseNativeDeepLink(url: string): NativeDeepLinkPayload | null {
+  const callback = parseQuantIdCallbackResult(url);
+  const pairing = parsePairingLink(url);
+  if (!callback && !pairing) return null;
+  return { url, callback, pairing };
+}
+
+/**
+ * Subscribe to quanty:// deep links relayed by MainActivity.kt through
+ * window.dispatchEvent(new CustomEvent('quanty:deep-link', { detail: url })).
+ * This reaches remote pages that do not bundle this module's Capacitor App listeners.
+ * Returns an unsubscribe function.
+ */
+export function onNativeDeepLink(
+  handler: (payload: NativeDeepLinkPayload) => void | Promise<void>,
+): () => void {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+    return () => {};
+  }
+  const listener = (event: Event) => {
+    const url = (event as CustomEvent<unknown>).detail;
+    if (typeof url !== 'string') return;
+    const payload = parseNativeDeepLink(url);
+    if (!payload) return;
+    void handler(payload);
+  };
+  window.addEventListener(QUANTY_DEEP_LINK_EVENT, listener);
+  return () => {
+    window.removeEventListener(QUANTY_DEEP_LINK_EVENT, listener);
+  };
+}
+
 function defaultBaseUrl(): string {
   if (typeof location !== 'undefined' && location.protocol === 'https:' && location.origin) {
     return location.origin;

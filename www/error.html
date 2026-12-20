@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070812" />
+  <meta name="color-scheme" content="dark" />
+  <title>Quanty · Can't reach Quanty</title>
+  <style>
+    :root {
+      --ink: #070812;
+      --ink-2: #0c0e20;
+      --panel: #10132a;
+      --violet: #7b61ff;
+      --cyan: #22d3ee;
+      --ember: #ff7a59;
+      --text: #f5f6ff;
+      --muted: #9aa0c3;
+      --line: rgba(123, 97, 255, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(120% 80% at 85% 8%, rgba(34, 211, 238, 0.14), transparent 55%),
+        radial-gradient(110% 70% at 12% 94%, rgba(255, 122, 89, 0.16), transparent 60%),
+        linear-gradient(160deg, #13162e 0%, #0c0e20 55%, #070812 100%);
+      color: var(--text);
+      font-family: "Mona Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+    main {
+      width: min(380px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+    .mark {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(7, 8, 18, 0.72), 0 0 0 1px rgba(155, 140, 255, 0.28);
+    }
+    .mark svg { width: 100%; height: 100%; display: block; }
+    .wordmark {
+      margin: 0;
+      font-family: "Oswald", "Mona Sans", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: 30px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .wordmark span { color: var(--ember); }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 32ch;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(12, 14, 32, 0.76);
+      font-size: 12px;
+      color: #c9cce6;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ember);
+      box-shadow: 0 0 10px rgba(255, 122, 89, 0.9);
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    button {
+      min-height: 48px;
+      width: 100%;
+      border-radius: 14px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+    button:active { transform: translateY(1px); }
+    .primary {
+      border: 1px solid rgba(155, 140, 255, 0.5);
+      background: linear-gradient(135deg, #7b61ff, #5b8cff 60%, #22d3ee);
+      color: #070812;
+    }
+    .secondary {
+      border: 1px solid rgba(155, 140, 255, 0.34);
+      background: linear-gradient(135deg, rgba(123, 97, 255, 0.22), rgba(34, 211, 238, 0.12));
+      color: var(--text);
+    }
+    footer {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #6b6f96;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 96 96" role="img" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="qbg" x1="10" y1="6" x2="86" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#13162e" />
+            <stop offset="0.55" stop-color="#0c0e20" />
+            <stop offset="1" stop-color="#070812" />
+          </linearGradient>
+          <linearGradient id="qring" x1="22" y1="20" x2="74" y2="76" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#22d3ee" />
+            <stop offset="0.55" stop-color="#7b61ff" />
+            <stop offset="1" stop-color="#ff7a59" />
+          </linearGradient>
+        </defs>
+        <rect width="96" height="96" rx="24" fill="url(#qbg)" />
+        <ellipse cx="48" cy="48" rx="34" ry="15" fill="none" stroke="url(#qring)" stroke-width="2.4" transform="rotate(-28 48 48)" opacity="0.9" />
+        <circle cx="48" cy="48" r="15" fill="none" stroke="#f5f6ff" stroke-width="4.2" />
+        <path d="M55 55 L68 68" stroke="#ff7a59" stroke-width="5" stroke-linecap="round" />
+        <circle cx="76" cy="30" r="3" fill="#22d3ee" />
+      </svg>
+    </div>
+    <p class="wordmark">Quanty<span>.</span></p>
+    <h1>Can't reach Quanty</h1>
+    <p>We couldn't load quanty.quantrinity.in. Check your connection and try again — your session stays in the app shell.</p>
+    <div class="status" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="net-status">Offline or server unreachable</span>
+    </div>
+    <div class="actions">
+      <button id="retry-btn" class="primary" type="button">Retry</button>
+      <button id="quantid-signin-btn" class="secondary" type="button">Sign in with QuantID</button>
+    </div>
+    <footer>Quantrinity · in.quantrinity.quanty</footer>
+  </main>
+  <script>
+    (function () {
+      function goToQuanty() {
+        location.href='https://quanty.quantrinity.in/';
+      }
+      var retry = document.getElementById('retry-btn');
+      var signin = document.getElementById('quantid-signin-btn');
+      var netStatus = document.getElementById('net-status');
+      if (retry) retry.addEventListener('click', goToQuanty);
+      if (signin) signin.addEventListener('click', goToQuanty);
+      function refreshStatus() {
+        if (!netStatus) return;
+        netStatus.textContent = navigator.onLine
+          ? 'Server unreachable — tap Retry'
+          : 'No network connection';
+      }
+      window.addEventListener('online', refreshStatus);
+      window.addEventListener('offline', refreshStatus);
+      refreshStatus();
+    })();
+  </script>
+</body>
+</html>
