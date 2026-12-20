@@ -1,4 +1,4 @@
-package in.quantrinity.quanty
+package `in`.quantrinity.quanty
 
 import android.content.ComponentName
 import android.content.Context

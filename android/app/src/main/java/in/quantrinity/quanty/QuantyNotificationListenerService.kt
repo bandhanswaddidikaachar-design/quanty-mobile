@@ -1,4 +1,4 @@
-package in.quantrinity.quanty
+package `in`.quantrinity.quanty
 
 import android.app.Notification
 import android.content.ComponentName

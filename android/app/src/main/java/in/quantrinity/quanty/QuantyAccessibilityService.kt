@@ -1,4 +1,4 @@
-package in.quantrinity.quanty
+package `in`.quantrinity.quanty
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
