@@ -82,6 +82,149 @@ check('service global actions', service.includes('GLOBAL_ACTION_BACK') && servic
 check('service type text', service.includes('ACTION_SET_TEXT'));
 check('service password flag', service.includes('hasPasswordField'));
 
+// Wave 48 hardened security requirements
+const secureStore = read('android/app/src/main/java/in/quantrinity/quanty/QuantySecureStore.kt');
+check(
+  'keystore AES-256-GCM encryption',
+  secureStore.includes('AndroidKeyStore') &&
+    secureStore.includes('AES/GCM/NoPadding') &&
+    secureStore.includes('KeyGenParameterSpec') &&
+    secureStore.includes('GCMParameterSpec') &&
+    secureStore.includes('deviceTokenEnc') &&
+    secureStore.includes('hmacSecretEnc') &&
+    secureStore.includes('KEY_TOKEN_LEGACY'),
+);
+check(
+  'plugin uses keystore store + migrates legacy plaintext',
+  plugin.includes('QuantySecureStore.writeDeviceToken') &&
+    plugin.includes('QuantySecureStore.readHmacSecret') &&
+    plugin.includes('QuantySecureStore.clearSecrets') &&
+    !/putString\(\s*KEY_TOKEN\s*,/.test(plugin),
+);
+const verifier = read('android/app/src/main/java/in/quantrinity/quanty/QuantyTicketVerifier.kt');
+check(
+  'real HMAC approval verification',
+  verifier.includes('HmacSHA256') &&
+    verifier.includes('MessageDigest.isEqual') &&
+    verifier.includes('TICKET_REPLAYED') &&
+    verifier.includes('TICKET_EXPIRED') &&
+    verifier.includes('TICKET_INVALID') &&
+    verifier.includes('APPROVAL_REQUIRED'),
+);
+check(
+  'HMAC canonical payload string',
+  verifier.includes('$ticketId|$tAction|$tTarget|$expiresAt|$nonce') && verifier.includes('qt1'),
+);
+check(
+  'approvalTicket + approvalId compatibility wired in guard',
+  plugin.includes('approvalTicket') &&
+    plugin.includes('approvalId') &&
+    plugin.includes('QuantyTicketVerifier.verify') &&
+    plugin.includes('ticketTarget'),
+);
+check(
+  'OTP/PIN/password/CAPTCHA/CVV handoff + scrub',
+  service.includes('HANDOFF_WAITING_USER') &&
+    service.includes('resumeAfterHandoff') &&
+    service.includes('isPassword') &&
+    service.includes('SENSITIVE_PATTERN') &&
+    /captcha/i.test(service) &&
+    /cvv/i.test(service) &&
+    service.includes('Done — Resume Agent') &&
+    service.includes('enterHandoff'),
+);
+check(
+  'service fail-closed allowlist gate',
+  service.includes('checkActionAllowed') &&
+    service.includes('allowedPackages.isEmpty()') &&
+    service.includes('NO_ALLOWLIST') &&
+    (service.match(/checkActionAllowed\(/g) || []).length >= 8,
+);
+check(
+  'plugin resumeAfterHandoff + handoff rejection',
+  plugin.includes('fun resumeAfterHandoff(call: PluginCall)') &&
+    plugin.includes('HANDOFF_WAITING_USER') &&
+    plugin.includes('getHandoffState'),
+);
+check(
+  'real takeScreenshot (API 30+ HardwareBuffer) + refusal',
+  service.includes('super.takeScreenshot') &&
+    service.includes('AccessibilityService.TakeScreenshotCallback') &&
+    service.includes('wrapHardwareBuffer') &&
+    service.includes('hardwareBuffer') &&
+    service.includes('SCREENSHOT_UNSUPPORTED') &&
+    service.includes('containsSensitiveNode') &&
+    service.includes('takeScreenshotSafe') &&
+    plugin.includes('service.takeScreenshotSafe') &&
+    !plugin.includes('Screenshot capture is a stub'),
+);
+const ink = read('android/app/src/main/java/in/quantrinity/quanty/QuantyInkOverlay.kt');
+check(
+  'guide ink click-through overlay',
+  ink.includes('TYPE_ACCESSIBILITY_OVERLAY') &&
+    ink.includes('FLAG_NOT_TOUCHABLE') &&
+    ink.includes('FLAG_NOT_FOCUSABLE') &&
+    ink.includes('FLAG_LAYOUT_IN_SCREEN') &&
+    ink.includes('Quanty Listening') &&
+    ink.includes('Tap to Ripcord') &&
+    ink.includes('drawArrow') &&
+    ink.includes('drawRing') &&
+    ink.includes('drawCallout'),
+);
+check(
+  'plugin guide ink methods',
+  plugin.includes('fun drawGuideInk(call: PluginCall)') &&
+    plugin.includes('fun clearGuideInk(call: PluginCall)') &&
+    service.includes('fun drawGuideInk') &&
+    service.includes('fun clearGuideInk') &&
+    service.includes('clearGuideInk()'),
+);
+const notif = read('android/app/src/main/java/in/quantrinity/quanty/QuantyNotificationListenerService.kt');
+check(
+  'opt-in notification listener service',
+  notif.includes('class QuantyNotificationListenerService') &&
+    notif.includes('NotificationListenerService') &&
+    manifest.includes('.QuantyNotificationListenerService') &&
+    manifest.includes('BIND_NOTIFICATION_LISTENER_SERVICE') &&
+    plugin.includes('QuantyNotificationListenerService.read') &&
+    plugin.includes('openNotificationAccessSettings'),
+);
+check(
+  'biometric prompt hook',
+  plugin.includes('BiometricPrompt') &&
+    plugin.includes('promptBiometric') &&
+    plugin.includes('fun biometricApproval(call: PluginCall)') &&
+    plugin.includes('withBiometricOrRun'),
+);
+const relay = read('android/app/src/main/java/in/quantrinity/quanty/QuantyRelayWorker.kt');
+check(
+  'background relay worker',
+  relay.includes('object QuantyRelayWorker') &&
+    relay.includes('/pending') &&
+    relay.includes('/results/') &&
+    relay.includes('X-Quanty-Device-Token') &&
+    relay.includes('class QuantyRelayJobService') &&
+    relay.includes('object QuantyRelayScheduler') &&
+    plugin.includes('QuantyRelayScheduler.schedule') &&
+    plugin.includes('QuantyRelayScheduler.cancel'),
+);
+const deep = read('src/deep-link.ts');
+check(
+  'quanty://pair manifest deep link',
+  manifest.includes('android:scheme="quanty"') && manifest.includes('android:host="pair"'),
+);
+check(
+  'QuantID PKCE S256 + custom tabs + token exchange',
+  deep.includes('code_challenge_method') &&
+    deep.includes("'S256'") &&
+    deep.includes('generateCodeVerifier') &&
+    deep.includes('computeCodeChallenge') &&
+    deep.includes('exchangeQuantIdCode') &&
+    deep.includes('Browser.open') &&
+    deep.includes('parsePairingLink') &&
+    deep.includes('completePairingFromLink'),
+);
+
 // Branded assets
 const iconSizes = [
   ['mipmap-mdpi/ic_launcher.png', 48],
@@ -103,6 +246,12 @@ check('ts deep link', read('src/deep-link.ts').includes("'quanty://auth/callback
 check('gradle wrapper', existsSync(join(root, 'android/gradlew')) && existsSync(join(root, 'android/gradle/wrapper/gradle-wrapper.jar')));
 const wf = read('.github/workflows/android-debug.yml');
 check('workflow assembleDebug', wf.includes('./gradlew assembleDebug') && wf.includes('upload-artifact'));
+check('workflow node 24', wf.includes('node-version: "24"'));
+check('workflow jdk 21', wf.includes('java-version: "21"'));
+check('workflow android sdk 37 packages', wf.includes('platform-tools') && wf.includes('platforms;android-37.0') && wf.includes('build-tools;37.0.0'));
+check('workflow npm ci + cap sync + typecheck + verify', wf.includes('npm ci') && wf.includes('npx cap sync android') && wf.includes('npm run typecheck') && wf.includes('npm run verify'));
+check('workflow gradle no-daemon stacktrace', wf.includes('./gradlew assembleDebug --no-daemon --stacktrace'));
+check('workflow triggers + artifact', wf.includes('workflow_dispatch:') && wf.includes('branches: [main]') && wf.includes('quanty-android-debug') && wf.includes('quanty-debug.apk'));
 
 const packageJson = JSON.parse(read('package.json'));
 check('deps core/cli/android/app', ['@capacitor/core', '@capacitor/cli', '@capacitor/android', '@capacitor/app'].every((d) => packageJson.dependencies?.[d] || packageJson.devDependencies?.[d]));
@@ -118,6 +267,18 @@ function walk(dir, out = []) {
   return out;
 }
 const files = walk(root);
+const legacyRefRe = new RegExp('nano' + 'muse', 'i');
+const legacyHits = [];
+for (const f of files) {
+  const rel = relative(root, f);
+  if (!/\.(kt|java|ts|tsx|js|mjs|cjs|json|md|xml|gradle|properties|yml|yaml|html|pro|txt|sh|ps1)$/i.test(f) && !rel.endsWith('.gitignore')) continue;
+  try {
+    if (legacyRefRe.test(readFileSync(f, 'utf8'))) legacyHits.push(rel);
+  } catch {
+    // ignore unreadable/binary files
+  }
+}
+check('zero legacy editor comment hits', legacyHits.length === 0, legacyHits.join(', '));
 const byExt = {};
 for (const f of files) {
   const ext = f.includes('.') ? f.slice(f.lastIndexOf('.') + 1) : 'other';

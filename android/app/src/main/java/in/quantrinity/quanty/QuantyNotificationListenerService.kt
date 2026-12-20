@@ -87,7 +87,7 @@ class QuantyNotificationListenerService : NotificationListenerService() {
                 recent.addLast(item)
                 while (recent.size > MAX_NOTIFICATIONS) recent.removeFirst()
             }
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 

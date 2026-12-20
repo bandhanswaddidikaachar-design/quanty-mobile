@@ -167,7 +167,7 @@ class QuantyAccessibilityService : AccessibilityService() {
         clearGuideInk()
         try {
             inkOverlay?.destroy()
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
         inkOverlay = null
         cancelHandoffNotification()
@@ -190,7 +190,7 @@ class QuantyAccessibilityService : AccessibilityService() {
                 registerReceiver(resumeReceiver, filter)
             }
             receiverRegistered = true
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             receiverRegistered = false
         }
     }
@@ -199,7 +199,7 @@ class QuantyAccessibilityService : AccessibilityService() {
         if (!receiverRegistered) return
         try {
             unregisterReceiver(resumeReceiver)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
         receiverRegistered = false
     }
@@ -209,7 +209,7 @@ class QuantyAccessibilityService : AccessibilityService() {
     private fun currentPackage(): String {
         val fromRoot = try {
             rootInActiveWindow?.packageName?.toString()
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             null
         }
         return if (!fromRoot.isNullOrBlank()) fromRoot else lastPackage
@@ -253,7 +253,7 @@ class QuantyAccessibilityService : AccessibilityService() {
         broadcastHandoffState(true, clean)
         try {
             handoffEventListener?.invoke(true, clean)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -267,7 +267,7 @@ class QuantyAccessibilityService : AccessibilityService() {
         if (wasPaused) Log.i(TAG, "Handoff resumed by the user.")
         try {
             handoffEventListener?.invoke(false, "")
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -279,7 +279,7 @@ class QuantyAccessibilityService : AccessibilityService() {
                 .putExtra("state", if (waiting) HANDOFF_WAITING_USER else HANDOFF_IDLE)
                 .putExtra("label", label)
             sendBroadcast(intent)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -296,7 +296,7 @@ class QuantyAccessibilityService : AccessibilityService() {
                 channel.description = "Asks you to finish sensitive steps (OTP, PIN, password, CAPTCHA) and resume Quanty"
                 nm.createNotificationChannel(channel)
             }
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -341,7 +341,7 @@ class QuantyAccessibilityService : AccessibilityService() {
                 .addAction(action)
                 .build()
             nm.notify(NOTIFICATION_ID_HANDOFF, notification)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -349,7 +349,7 @@ class QuantyAccessibilityService : AccessibilityService() {
         if (Build.VERSION.SDK_INT < 26) return
         try {
             getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID_HANDOFF)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -431,7 +431,7 @@ class QuantyAccessibilityService : AccessibilityService() {
             val bounds = Rect()
             try {
                 node.getBoundsInScreen(bounds)
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
                 continue
             }
             val sensitive = isSensitiveNode(node)
@@ -488,7 +488,7 @@ class QuantyAccessibilityService : AccessibilityService() {
                 for (i in 0 until node.childCount) {
                     try {
                         node.getChild(i)?.let { queue.add(it) }
-                    } catch (_: Exception) {
+                    } catch (ignored: Exception) {
                     }
                 }
             }
@@ -643,7 +643,7 @@ class QuantyAccessibilityService : AccessibilityService() {
             for (i in 0 until node.childCount) {
                 try {
                     node.getChild(i)?.let { queue.add(it) }
-                } catch (_: Exception) {
+                } catch (ignored: Exception) {
                 }
             }
         }
@@ -684,7 +684,7 @@ class QuantyAccessibilityService : AccessibilityService() {
         }
         val root = try {
             rootInActiveWindow
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             null
         }
         if (root == null) {
@@ -767,7 +767,7 @@ class QuantyAccessibilityService : AccessibilityService() {
                             if (software !== hardwareBitmap) {
                                 try {
                                     software.recycle()
-                                } catch (_: Exception) {
+                                } catch (ignored: Exception) {
                                 }
                             }
                         } catch (e: Exception) {
@@ -781,7 +781,7 @@ class QuantyAccessibilityService : AccessibilityService() {
                         } finally {
                             try {
                                 buffer.close()
-                            } catch (_: Exception) {
+                            } catch (ignored: Exception) {
                             }
                         }
                     }
@@ -821,13 +821,13 @@ class QuantyAccessibilityService : AccessibilityService() {
                     clearGuideInk()
                     try {
                         sendBroadcast(Intent(ACTION_RIPCORD).setPackage(packageName))
-                    } catch (_: Exception) {
+                    } catch (ignored: Exception) {
                     }
                 }
                 inkOverlay = created
             }
             overlay.draw(steps)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             false
         }
     }
@@ -835,7 +835,7 @@ class QuantyAccessibilityService : AccessibilityService() {
     fun clearGuideInk() {
         try {
             inkOverlay?.clear()
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 }

@@ -91,7 +91,7 @@ object QuantySecureStore {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(TAG_BITS, iv))
             String(cipher.doFinal(ciphertext), Charsets.UTF_8)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             null
         }
     }
@@ -107,7 +107,7 @@ object QuantySecureStore {
         if (!legacy.isNullOrBlank()) {
             val migrated = try {
                 encrypt(legacy)
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
                 ""
             }
             if (migrated.isNotEmpty()) {

@@ -70,7 +70,7 @@ object QuantyRelayWorker {
             val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
             conn.disconnect()
             HttpResult(code, text)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             null
         }
     }
@@ -90,7 +90,7 @@ object QuantyRelayWorker {
         if (pending.code !in 200..299) return false
         val requests = try {
             JSONObject(pending.body).optJSONArray("requests")
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             null
         } ?: return true
 
@@ -172,7 +172,7 @@ object QuantyRelayWorker {
                 seen.add(pkg)
                 val label = try {
                     ri.loadLabel(pm).toString()
-                } catch (_: Exception) {
+                } catch (ignored: Exception) {
                     pkg
                 }
                 val obj = JSONObject()
@@ -420,7 +420,7 @@ object QuantyRelayWorker {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             return try {
                 block()
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
                 null
             }
         }
@@ -429,7 +429,7 @@ object QuantyRelayWorker {
         mainHandler.post {
             try {
                 result = block()
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
             } finally {
                 latch.countDown()
             }
@@ -437,7 +437,7 @@ object QuantyRelayWorker {
         return try {
             latch.await(8, TimeUnit.SECONDS)
             result
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             null
         }
     }
@@ -449,7 +449,7 @@ class QuantyRelayJobService : JobService() {
         val thread = Thread {
             val ok = try {
                 QuantyRelayWorker.runOnce(applicationContext)
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
                 false
             }
             jobFinished(params, !ok)
@@ -481,7 +481,7 @@ object QuantyRelayScheduler {
                 .setBackoffCriteria(10_000L, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
                 .build()
             jm.schedule(immediate)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -491,7 +491,7 @@ object QuantyRelayScheduler {
             val jm = app.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler ?: return
             jm.cancel(JOB_PERIODIC)
             jm.cancel(JOB_IMMEDIATE)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 }

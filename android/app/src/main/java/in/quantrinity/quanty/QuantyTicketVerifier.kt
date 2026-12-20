@@ -105,7 +105,7 @@ object QuantyTicketVerifier {
         val payloadJson = try {
             val bytes = Base64.decode(parts[1], Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
             JSONObject(String(bytes, Charsets.UTF_8))
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             return Verification(false, CODE_TICKET_INVALID, "Approval ticket payload is malformed")
         }
         val ticketId = payloadJson.optString("ticketId", "")
@@ -130,7 +130,7 @@ object QuantyTicketVerifier {
             val mac = Mac.getInstance("HmacSHA256")
             mac.init(SecretKeySpec(secret.toByteArray(Charsets.UTF_8), "HmacSHA256"))
             toHex(mac.doFinal(canonical.toByteArray(Charsets.UTF_8)))
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             return Verification(false, CODE_TICKET_INVALID, "Approval ticket verification failed")
         }
         val providedHex = parts[2].trim().lowercase(Locale.US)
@@ -169,7 +169,7 @@ object QuantyTicketVerifier {
         val prefs = QuantySecureStore.prefs(context)
         val existing = try {
             JSONArray(prefs.getString(QuantySecureStore.KEY_TICKET_NONCES, "[]"))
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             JSONArray()
         }
         val kept = JSONArray()

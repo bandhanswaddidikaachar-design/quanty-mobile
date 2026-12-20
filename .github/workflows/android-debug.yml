@@ -8,6 +8,7 @@ on:
       - "android/**"
       - "src/**"
       - "www/**"
+      - "scripts/**"
       - "capacitor.config.ts"
       - "package.json"
       - "package-lock.json"
@@ -45,7 +46,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK packages (Capacitor 9: compileSdk 37)
+      - name: "Install Android SDK packages (Capacitor 9: compileSdk 37)"
         run: |
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
@@ -56,6 +57,9 @@ jobs:
 
       - name: Sync Capacitor (web assets + plugins)
         run: npx cap sync android
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
 
       - name: Verify scaffold
         run: npm run verify

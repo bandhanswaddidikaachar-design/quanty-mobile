@@ -2,6 +2,7 @@ package in.quantrinity.quanty
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
@@ -28,6 +29,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * QuantyControl - native phone-control bridge for the Quanty Capacitor app.
@@ -80,7 +82,7 @@ class QuantyControlPlugin : Plugin() {
                     )
                     data.put("label", label)
                     notifyListeners("handoffState", data)
-                } catch (_: Exception) {
+                } catch (ignored: Exception) {
                 }
             }
         }
@@ -88,7 +90,7 @@ class QuantyControlPlugin : Plugin() {
             if (QuantySecureStore.readDeviceToken(context).isNotBlank()) {
                 QuantyRelayScheduler.schedule(context)
             }
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -118,7 +120,7 @@ class QuantyControlPlugin : Plugin() {
         synchronized(this) {
             val arr = try {
                 JSONArray(prefs.getString(KEY_AUDIT, "[]"))
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
                 JSONArray()
             }
             val entry = JSONObject()
@@ -273,27 +275,38 @@ class QuantyControlPlugin : Plugin() {
             onDenied()
             return
         }
-        val act = activity
-        if (act == null || act !is FragmentActivity) {
+        val act = activity as? FragmentActivity
+        if (act == null) {
             onDenied()
             return
         }
         try {
+            val settled = AtomicBoolean(false)
+            fun approveOnce() {
+                if (settled.compareAndSet(false, true)) runOnUi { onApproved() }
+            }
+            fun denyOnce() {
+                if (settled.compareAndSet(false, true)) runOnUi { onDenied() }
+            }
             val prompt = BiometricPrompt.Builder(act)
                 .setTitle("Confirm in Quanty")
                 .setSubtitle(reason.take(120))
-                .setNegativeButtonText("Cancel")
+                .setNegativeButton(
+                    "Cancel",
+                    act.mainExecutor,
+                    DialogInterface.OnClickListener { _, _ -> denyOnce() },
+                )
                 .build()
             prompt.authenticate(
                 CancellationSignal(),
                 act.mainExecutor,
                 object : BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
-                        runOnUi { onApproved() }
+                        approveOnce()
                     }
 
                     override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
-                        runOnUi { onDenied() }
+                        denyOnce()
                     }
 
                     override fun onAuthenticationFailed() {
@@ -301,7 +314,7 @@ class QuantyControlPlugin : Plugin() {
                     }
                 },
             )
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             onDenied()
         }
     }
@@ -348,7 +361,7 @@ class QuantyControlPlugin : Plugin() {
             val info = context.packageManager.getPackageInfo(context.packageName, 0)
             ret.put("appVersion", info.versionName ?: "unknown")
             ret.put("versionCode", if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong())
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             ret.put("appVersion", "unknown")
         }
         ret.put("accessibilityEnabled", isAccessibilityEnabled())
@@ -460,7 +473,7 @@ class QuantyControlPlugin : Plugin() {
                 if (status !in 200..299) {
                     val detail = try {
                         JSONObject(body).optString("detail", "HTTP $status")
-                    } catch (_: Exception) {
+                    } catch (ignored: Exception) {
                         "HTTP $status"
                     }
                     runOnUi {
@@ -523,7 +536,7 @@ class QuantyControlPlugin : Plugin() {
         QuantyAccessibilityService.updateAllowlist(context, emptyList())
         try {
             QuantyRelayScheduler.cancel(context)
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
         QuantyAccessibilityService.get()?.clearGuideInk()
         audit("clearPairing", "device", "ok")
@@ -550,7 +563,7 @@ class QuantyControlPlugin : Plugin() {
         val limit = call.getData().optInt("limit", 50).coerceIn(1, AUDIT_MAX)
         val arr = try {
             JSONArray(prefs.getString(KEY_AUDIT, "[]"))
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             JSONArray()
         }
         val out = JSONArray()
@@ -682,7 +695,7 @@ class QuantyControlPlugin : Plugin() {
                 seen.add(pkg)
                 val label = try {
                     ri.loadLabel(pm).toString()
-                } catch (_: Exception) {
+                } catch (ignored: Exception) {
                     pkg
                 }
                 val obj = JSONObject()

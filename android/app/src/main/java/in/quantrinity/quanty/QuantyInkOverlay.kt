@@ -80,7 +80,7 @@ class QuantyInkOverlay(private val service: AccessibilityService) {
                 ensureHudWindow()
                 inkView?.setSteps(steps)
                 true
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
                 false
             }
         } ?: false
@@ -91,11 +91,11 @@ class QuantyInkOverlay(private val service: AccessibilityService) {
             try {
                 inkView?.stopAnimation()
                 inkView?.let { windowManager.removeViewImmediate(it) }
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
             }
             try {
                 hudView?.let { windowManager.removeViewImmediate(it) }
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
             }
             inkView = null
             hudView = null
@@ -112,7 +112,7 @@ class QuantyInkOverlay(private val service: AccessibilityService) {
         clear()
         try {
             onRipcord?.invoke()
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
         }
     }
 
@@ -221,7 +221,7 @@ class QuantyInkOverlay(private val service: AccessibilityService) {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             return try {
                 block()
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
                 null
             }
         }
@@ -230,7 +230,7 @@ class QuantyInkOverlay(private val service: AccessibilityService) {
         mainHandler.post {
             try {
                 result = block()
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
             } finally {
                 latch.countDown()
             }
@@ -238,7 +238,7 @@ class QuantyInkOverlay(private val service: AccessibilityService) {
         return try {
             latch.await(4, java.util.concurrent.TimeUnit.SECONDS)
             result
-        } catch (_: Exception) {
+        } catch (ignored: Exception) {
             null
         }
     }
@@ -301,7 +301,7 @@ class QuantyInkOverlay(private val service: AccessibilityService) {
         fun stopAnimation() {
             try {
                 flicker.cancel()
-            } catch (_: Exception) {
+            } catch (ignored: Exception) {
             }
         }
 
@@ -334,14 +334,22 @@ class QuantyInkOverlay(private val service: AccessibilityService) {
             canvas.drawLine(step.x1, step.y1, step.x2, step.y2, strokePaint)
             val angle = atan2((step.y2 - step.y1).toDouble(), (step.x2 - step.x1).toDouble())
             val head = dp(16f)
-            val left = (angle + Math.PI * 0.82).toFloat()
-            val right = (angle - Math.PI * 0.82).toFloat()
-            canvas.drawLine(step.x2, step.y2, step.x2 + cos(left) * head, step.y2 + sin(left) * head, accentPaint.apply {
-                strokeWidth = dp(4f)
-            })
-            canvas.drawLine(step.x2, step.y2, step.x2 + cos(right) * head, step.y2 + sin(right) * head, accentPaint.apply {
-                strokeWidth = dp(4f)
-            })
+            val left = angle + Math.PI * 0.82
+            val right = angle - Math.PI * 0.82
+            canvas.drawLine(
+                step.x2,
+                step.y2,
+                step.x2 + (cos(left) * head).toFloat(),
+                step.y2 + (sin(left) * head).toFloat(),
+                accentPaint.apply { strokeWidth = dp(4f) },
+            )
+            canvas.drawLine(
+                step.x2,
+                step.y2,
+                step.x2 + (cos(right) * head).toFloat(),
+                step.y2 + (sin(right) * head).toFloat(),
+                accentPaint.apply { strokeWidth = dp(4f) },
+            )
         }
 
         private fun drawRing(canvas: Canvas, step: InkStep, pulse: Float) {
