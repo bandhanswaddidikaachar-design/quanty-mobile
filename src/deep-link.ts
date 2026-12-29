@@ -29,10 +29,10 @@ export interface QuantIdConfig {
 }
 
 /**
- * Placeholder public-client OIDC configuration (no secrets). Override at runtime with
+ * Default public-client OIDC configuration (no secrets). Override at runtime with
  * configureQuantId({ issuer, clientId }) or pass a config into startQuantIdSignIn().
  */
-export const QUANTID_ISSUER = 'https://id.quantrinity.in';
+export const QUANTID_ISSUER = 'https://id.quantmail.in/oidc';
 export const QUANTID_CLIENT_ID = 'quanty-mobile';
 export const QUANTID_SCOPES = 'openid profile email offline_access';
 
